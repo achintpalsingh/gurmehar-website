@@ -1,0 +1,5 @@
+Tool: built-in Imagegen
+Saved asset: assets/meow-meow-sprites-v2.png
+Edit target: assets/meow-meow-sprites.png
+
+Edit this 2x2 transparent character sprite atlas. Preserve the exact square canvas, four equal cell boundaries, framing, scale, all transparency, costume, fur, and character identity. Leave the top-left idle, top-right blink, and bottom-left talking characters exactly unchanged. Change ONLY the expression of the kitten in the bottom-right cell: instead of smiling, she briefly looks upset after a soft cartoon pillow boop, with a clearly downturned small mouth, eyebrows raised at their inner corners, slightly drooped ears, and big watery purple eyes with one tiny cartoon teardrop. Mild child-friendly cartoon expression, no injury, bruises, marks, blood, fear or realistic distress. Preserve pose and full-body position. The kitten is saying please don't hit the kitty; gentle pats please. No words or text in image. Keep the same white fluffy fur, chef hat, purple bow and heart collar. This bottom-right expression should look distinct from the happy idle face.

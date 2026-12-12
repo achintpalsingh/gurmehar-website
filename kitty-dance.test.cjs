@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+async function run(){
+  const map=new Map();function element(){const classes=new Set();return{textContent:'',hidden:true,value:'gnarly',listeners:{},addEventListener(t,f){this.listeners[t]=f;},classList:{remove(...names){names.forEach(n=>classes.delete(n));},toggle(n,active){if(active)classes.add(n);else classes.delete(n);},contains(n){return classes.has(n);}}};}
+  const get=s=>{if(!map.has(s))map.set(s,element());return map.get(s);};
+  let options,pauses=0,loaded,notes=0,stops=0,timerId=0;const timers=new Map(),intervals=new Map();
+  const timeout=(fn,delay)=>{const id=++timerId;timers.set(id,{fn,delay});return id;};const clear=id=>timers.delete(id);
+  class Player{constructor(id,opts){options=opts;queueMicrotask(()=>opts.events.onReady({target:this}));}loadVideoById(config){loaded=config;}pauseVideo(){pauses++;}destroy(){}}
+  const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}});
+  class AudioContext{constructor(){this.currentTime=0;this.destination={};}resume(){return Promise.resolve();}createOscillator(){return{frequency:param(),connect(){},disconnect(){},start(){notes++;},stop(){stops++;}};}createGain(){return{gain:param(),connect(){},disconnect(){}};}createBiquadFilter(){return{Q:param(),frequency:param(),connect(){},disconnect(){}};}}
+  const window={YT:{Player},AudioContext,addEventListener(){}};
+  vm.runInNewContext(fs.readFileSync('kitty-dance.js','utf8'),{window,document:{querySelector:get},location:{origin:'http://localhost:3000'},setTimeout:timeout,clearTimeout:clear,setInterval:(fn)=>{const id=++timerId;intervals.set(id,fn);return id;},clearInterval:id=>intervals.delete(id),console});
+  await window.KittyDance.start();assert.equal(loaded.videoId,'R2-yomhYAj4');assert.equal(loaded.endSeconds,30);assert.equal(options.host,'https://www.youtube-nocookie.com');assert.equal(get('#kitty-dance-music').hidden,false);
+  options.events.onStateChange({data:1});assert.ok(get('#kitty-stage').classList.contains('is-dancing'));options.events.onStateChange({data:2});assert.ok(!get('#kitty-stage').classList.contains('is-dancing'));
+  for(const [name,id]of[['myway','1P8BbTY8gWo'],['apt','ekr2nIex040']]){get('#kitty-song').value=name;get('#kitty-song').listeners.change();assert.equal(get('#kitty-dance-music').hidden,true);await window.KittyDance.start();assert.equal(loaded.videoId,id);assert.equal(loaded.endSeconds,30);}
+  options.events.onStateChange({data:1});const limit=[...timers.values()].find(t=>t.delay===30000);assert.ok(limit,'A hard 30-second limit is armed');limit.fn();assert.equal(get('#kitty-dance-music').hidden,true);assert.ok(!get('#kitty-stage').classList.contains('is-dancing'));assert.match(get('#kitty-activity').textContent,/30 seconds/);assert.ok(pauses>0);options.events.onStateChange({data:1});assert.ok(!get('#kitty-stage').classList.contains('is-dancing'),'Late playback cannot restart an expired preview');assert.equal(intervals.size,0);
+  get('#kitty-song').value='cats';get('#kitty-song').listeners.change();await window.KittyDance.start();assert.equal(notes,48);assert.equal(get('#dance-video-wrap').hidden,true);assert.equal(get('#dance-video-link').hidden,true);assert.ok(get('#kitty-stage').classList.contains('is-dancing'));const catEnd=[...timers.values()].find(t=>t.delay===24500);assert.ok(catEnd);catEnd.fn();assert.equal(get('#kitty-dance-music').hidden,true);assert.ok(stops>=96,'All locally scheduled meows are cancelled at the end');
+  console.log('Passed: all four song choices, official video IDs, 30-second cap, player hiding, song switching, and local meow-song cleanup.');
+}run().catch(e=>{console.error(e);process.exitCode=1;});
